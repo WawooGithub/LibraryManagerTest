@@ -1,0 +1,23 @@
+name: LibraryManager catalog checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalog-check:
+    name: catalog-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          lfs: true
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.13.12"
+      - name: Validate canonical catalog and complete asset closure
+        run: uv run --no-project --python 3.13 --with pydantic==2.14.4 schema/check_catalog.py
