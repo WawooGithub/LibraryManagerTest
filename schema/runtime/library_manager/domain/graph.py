@@ -111,6 +111,17 @@ def verify_graph(head, read_object, read_summary, *, catalog_id=None, validate_c
                 for item in summary["changes"]
             ):
                 raise ValueError("Shared ChangeSet baseline differs")
+            if "revert_context" in summary:
+                context = summary["revert_context"]
+                source = snapshots[context["source_snapshot_id"]]
+                if (
+                    context["source_snapshot_id"]
+                    not in ancestors(summary["base_snapshot_id"], snapshots)
+                    or source["changeset_id"] != context["source_changeset_id"]
+                    or source.get("changeset_hash") != context["source_summary_hash"]
+                    or context["expected_snapshot_id"] != summary["base_snapshot_id"]
+                ):
+                    raise ValueError("Compensation provenance differs from reachable history")
     assets: dict[str, AssetContent] = {}
     if validate_content:
         for snapshot in snapshots.values():
